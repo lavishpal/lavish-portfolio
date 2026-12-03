@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0">
+  <channel>
+    <title>Lavish Pal · Writing</title>
+    <link>https://lavish-portfolio-rho.vercel.app/writing.html</link>
+    <description>Technical articles by Lavish Pal.</description>
+    <item>
+      <title>LFX Mentorship Experience: Kubernetes</title>
+      <link>https://lavish-portfolio-rho.vercel.app/posts/lfx-mentorship-experience-kubernetes/</link>
+      <guid>https://lavish-portfolio-rho.vercel.app/posts/lfx-mentorship-experience-kubernetes/</guid>
+      <description>A personal account of applying to LFX Mentorship multiple times, eventually joining the Kubernetes project as a mentee, and working on the Kubernetes API reference documentation generator.</description>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <category>Kubernetes</category>
+      <category>LFX Mentorship</category>
+      <category>Open Source</category>
+      <category>SIG Docs</category>
+    </item>
+    <item>
+      <title>Accessing everything in Kubernetes Cluster using REST API Calls</title>
+      <link>https://lavish-portfolio-rho.vercel.app/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls/</link>
+      <guid>https://lavish-portfolio-rho.vercel.app/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls/</guid>
+      <description>A deep dive into accessing Kubernetes resources through REST API calls, including the concepts of Group, Version, Kind (GVK) and Group, Version, Resource (GVR).</description>
+      <pubDate>Mon, 23 Sep 2024 00:00:00 +0000</pubDate>
+      <category>Kubernetes</category>
+      <category>REST API</category>
+      <category>GVK</category>
+      <category>GVR</category>
+      <category>API</category>
+    </item>
+    <item>
+      <title>Variables in Golang</title>
+      <link>https://lavish-portfolio-rho.vercel.app/posts/variables-in-golang/</link>
+      <guid>https://lavish-portfolio-rho.vercel.app/posts/variables-in-golang/</guid>
+      <description>How declarations, constants, and type inference work in Go.</description>
+      <pubDate>Sat, 14 Sep 2024 00:00:00 +0000</pubDate>
+      <category>Go</category>
+      <category>Variables</category>
+    </item>
+    <item>
+      <title>Understanding Lexer in Golang and Types</title>
+      <link>https://lavish-portfolio-rho.vercel.app/posts/understanding-lexer-in-golang-and-types/</link>
+      <guid>https://lavish-portfolio-rho.vercel.app/posts/understanding-lexer-in-golang-and-types/</guid>
+      <description>A look at how a lexer reads a Go program and how types shape its data.</description>
+      <pubDate>Thu, 05 Sep 2024 00:00:00 +0000</pubDate>
+      <category>Go</category>
+      <category>Types</category>
+    </item>
+    <item>
+      <title>Demystify the kubeconfig file</title>
+      <link>https://lavish-portfolio-rho.vercel.app/posts/demystify-the-kubeconfig-file/</link>
+      <guid>https://lavish-portfolio-rho.vercel.app/posts/demystify-the-kubeconfig-file/</guid>
+      <description>A practical introduction to the Kubernetes kubeconfig file, covering its structure, fields, authentication details, and how it helps users connect to and manage Kubernetes clusters.</description>
+      <pubDate>Fri, 12 Jul 2024 00:00:00 +0000</pubDate>
+      <category>Kubernetes</category>
+      <category>kubeconfig</category>
+      <category>Cloud Native</category>
+      <category>DevOps</category>
+    </item>
+  </channel>
+</rss>

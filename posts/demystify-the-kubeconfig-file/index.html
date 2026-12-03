@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demystify the kubeconfig file · Lavish Pal</title><meta name="description" content="A practical introduction to the Kubernetes kubeconfig file, covering its structure, fields, authentication details, and how it helps users connect to and manage Kubernetes clusters.">
+<link rel="icon" href="../../assets/mark.svg"><link rel="stylesheet" href="../../assets/site.css"><script src="../../assets/site.js" defer></script><link rel="canonical" href="https://lavish-portfolio-rho.vercel.app/posts/demystify-the-kubeconfig-file/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Demystify the kubeconfig file">
+<meta property="og:description" content="A practical introduction to the Kubernetes kubeconfig file, covering its structure, fields, authentication details, and how it helps users connect to and manage Kubernetes clusters.">
+<meta property="og:url" content="https://lavish-portfolio-rho.vercel.app/posts/demystify-the-kubeconfig-file/">
+<meta property="og:image" content="https://lavish-portfolio-rho.vercel.app/assets/posts/demystify-the-kubeconfig-file-97e2b635.webp">
+<meta property="article:published_time" content="2024-07-12">
+<meta property="article:modified_time" content="2024-07-12">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Demystify the kubeconfig file">
+<meta name="twitter:description" content="A practical introduction to the Kubernetes kubeconfig file, covering its structure, fields, authentication details, and how it helps users connect to and manage Kubernetes clusters.">
+<meta name="twitter:image" content="https://lavish-portfolio-rho.vercel.app/assets/posts/demystify-the-kubeconfig-file-97e2b635.webp"><link rel="alternate" type="application/rss+xml" title="Lavish Pal · Writing" href="../../feed.xml"><link rel="stylesheet" href="../../assets/blog.css"><script defer src="../../assets/blog.js"></script><link rel="stylesheet" href="../../assets/highlight.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="bar"><a class="brand" href="../../index.html">Lavish Pal</a><button hidden id="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav aria-label="Main" id="navigation"><a href="../../index.html">Home</a><a href="../../experience.html">Experience</a><a href="../../open-source.html">Open Source</a><a href="../../projects.html">Projects</a><a href="../../writing.html" aria-current="page">Writing</a><a href="../../talks.html">Talks</a><a href="../../community.html">Community</a><a href="../../contact.html">Contact</a></nav></div></header>
+<main id="main"><article class="post"><header><a href="/writing.html">Back to Writing</a>
+      <h1>Demystify the kubeconfig file</h1><p>A practical introduction to the Kubernetes kubeconfig file, covering its structure, fields, authentication details, and how it helps users connect to and manage Kubernetes clusters.</p><span class="meta"><time datetime="2024-07-12">Jul 12, 2024</time> · 5 min read</span><ul class="post-tags" aria-label="Topics"><li>Kubernetes</li><li>kubeconfig</li><li>Cloud Native</li><li>DevOps</li></ul></header>
+      <img class="post-cover" src="/assets/posts/demystify-the-kubeconfig-file-97e2b635.webp" alt=""><details class="post-toc" open><summary>On this page</summary><ul><li class="depth-1"><a href="#section-introduction-to-kubeconfig-file">Introduction to kubeconfig file</a></li><li class="depth-2"><a href="#section-components-of-kubeconfig-file">Components of Kubeconfig file</a></li><li class="depth-1"><a href="#section-create-a-user">Create a user</a></li><li class="depth-2"><a href="#section-step-1-generate-certificates">Step 1 : Generate Certificates</a></li><li class="depth-2"><a href="#section-step-2-sign-cse-with-kubernetes-ca">Step 2: Sign CSE with Kubernetes CA</a></li><li class="depth-2"><a href="#section-step-3-create-a-csr">Step 3: Create a CSR</a></li><li class="depth-2"><a href="#section-step-4-applying-the-csr">Step 4: Applying the CSR:</a></li><li class="depth-2"><a href="#section-step-5-approving-the-csr">Step 5: Approving the CSR:</a></li><li class="depth-2"><a href="#section-step-6-retrieving-the-certificate">Step 6: Retrieving the Certificate:</a></li><li class="depth-1"><a href="#section-create-role-and-rolebinding">Create Role and RoleBinding:</a></li><li class="depth-2"><a href="#section-role">Role:</a></li><li class="depth-3"><a href="#section-rolebinding">RoleBinding:</a></li><li class="depth-1"><a href="#section-set-up-kubeconfig">Set up kubeconfig</a></li><li class="depth-2"><a href="#section-set-user-credentials">Set User Credentials</a></li><li class="depth-2"><a href="#section-verify-contexts">Verify Contexts</a></li><li class="depth-2"><a href="#section-set-up-user-context">Set Up User Context</a></li><li class="depth-2"><a href="#section-use-the-new-context">Use the New Context</a></li><li class="depth-2"><a href="#section-verify-the-configuration">Verify the configuration</a></li><li class="depth-1"><a href="#section-resources">Resources:</a></li><li class="depth-1"><a href="#section-conclusion">Conclusion:</a></li></ul></details><div class="post-body"><p>When managing Kubernetes clusters, one of the essential components you'll interact with is the kubeconfig file. This configuration file is a critical element in Kubernetes' architecture, as it holds the details required to connect to and authenticate with one or more clusters. Whether you're working on a local development cluster or managing a large-scale production environment, understanding and effectively utilizing the kubeconfig file is key to streamlining your Kubernetes workflow.</p>
+<p>In this blog post, we'll dive into the structure of the kubeconfig file, explore its various fields and options, and provide practical tips for managing and customizing your kubeconfig setup to enhance your Kubernetes experience.</p>
+<h2 id="section-introduction-to-kubeconfig-file">Introduction to kubeconfig file</h2>
+<p>The <strong>kubeconfig file</strong> is a configuration file used by <code>kubectl</code>, the Kubernetes command-line tool, to access <a href="https://kubernetes.io/docs/concepts/architecture/">Kubernetes clusters</a>. It contains details such as cluster information, user credentials, and namespaces. This file enables <code>kubectl</code> to communicate with different clusters and perform operations like deploying applications, inspecting cluster resources, and managing the cluster.</p>
+<p>Also, kubernetes cluster components like controller manager, scheduler and kubelet use the kubeconfig files to interact with the API server.</p>
+<p>Think of the kubeconfig file as the key that <code>kubectl</code> uses to unlock access to Kubernetes clusters. Just like a passport or ID card, it holds crucial details like where each cluster is located (the API server address), who you are (your credentials and permissions), and which part of the cluster you're working in (the namespace).</p>
+<h3 id="section-components-of-kubeconfig-file">Components of Kubeconfig file</h3>
+<p>The playground we are using in this blog is <a href="https://killercoda.com/playgrounds/scenario/kubernetes">killercoda Kubernetes playground</a> .</p>
+<p>You can view the kubeconfig file contexts using this command :</p>
+<pre><code class="language-plaintext">kubectl config view
+</code></pre>
+<p><img src="/assets/posts/demystify-the-kubeconfig-file-ec393957.webp" alt="" /></p>
+<ol>
+<li>
+<p><strong>apiVersion</strong> : Specifies the version of the Kubernetes API. In this case, it is v1.</p>
+</li>
+<li>
+<p><strong>Clusters</strong> : Clusters contains information about the Kubernetes clusters that you can connect to.</p>
+<p><strong>cluster</strong> :</p>
+<p><strong>Certificate-authority-data</strong> : Base64-encoded certificate authority data used to verify the Kubernetes server's certificate.</p>
+<p><strong>Server</strong> : The URL of the Kubernetes API server. In this example, it is https://172.30.1.2:6443.</p>
+</li>
+<li>
+<p><strong>Contexts</strong> : Contexts define the cluster, user, and namespace that kubectl should use for subsequent commands.</p>
+<p>Context :</p>
+<p><strong>cluster</strong> : The name of the cluster to use, here it is <code>kubernetes</code>.</p>
+<p><strong>user</strong> : The name of the user to use, here it is <code>kubernetes-admin</code>.</p>
+</li>
+<li>
+<p><strong>Users</strong> : Users section contains information about the users that can access the clusters.</p>
+<p><strong>user</strong> :</p>
+<p><strong>client-certificate-data</strong> : This is the base64-encoded client certificate data used for authenticating the user.</p>
+<p><strong>client-key-data</strong> : This is the base64-encoded client key data used for authenticating the user.</p>
+</li>
+</ol>
+<p>Till now the user we are using is <strong>admin user</strong> who is able to do everything and you can say have all the access to Kubernetes. But if we do not want the user have all the access then we have to create a user in Kubernetes who have the limited access. So, let's create a user in Kubernetes.</p>
+<p><img src="/assets/posts/demystify-the-kubeconfig-file-3baff650.gif" alt="" /></p>
+<h2 id="section-create-a-user">Create a user</h2>
+<p>Creating a user in Kubernetes involves several steps, including generating certificates, creating a user, and configuring the kubeconfig file.</p>
+<h3 id="section-step-1-generate-certificates">Step 1 : Generate Certificates</h3>
+<p>Generate a private key and a certificate signing request (CSR) for the new user. You can use OpenSSL for this purpose.</p>
+<pre><code class="language-plaintext">openssl genrsa -out username.key 2048
+openssl req -new -key username.key -out username.csr -subj &quot;/CN=username/O=group&quot;
+</code></pre>
+<h3 id="section-step-2-sign-cse-with-kubernetes-ca">Step 2: Sign CSE with Kubernetes CA</h3>
+<p>Command to Base64 Encode the CSR.</p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">cat username.csr | base64 | tr -d &#39;\n&#39;</span>
+</code></pre>
+<ol>
+<li>
+<p><strong>cat username.csr</strong> : This command reads the contents of the username.csr file.</p>
+</li>
+<li>
+<p><strong>base64</strong> : This command encodes the contents of the file in base64 format.</p>
+</li>
+<li>
+<p><strong>tr</strong>**-d '\n'** : This command removes any newline characters from the base64-encoded output. This is necessary because the CSR needs to be a single continuous string in the YAML file.</p>
+</li>
+</ol>
+<h3 id="section-step-3-create-a-csr">Step 3: Create a CSR</h3>
+<p>Now, create a CSR using the the command <code>vi csr.yaml</code> and paste the yaml file given:</p>
+<pre><code class="language-yaml"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">certificates.k8s.io/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CertificateSigningRequest</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">username</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">request</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">BASE64_CSR</span>
+<span class="w">  </span><span class="nt">signerName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kubernetes.io/kube-apiserver-client</span>
+<span class="w">  </span><span class="nt">usages</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">client auth</span>
+</code></pre>
+<p>Paste the base64 generate key in place of <code>BASE64_CSR</code>.</p>
+<h3 id="section-step-4-applying-the-csr">Step 4: Applying the CSR:</h3>
+<p>Apply the CSR to the Kubernetes cluster.</p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl apply -f csr.yaml</span>
+</code></pre>
+<p>This command creates the CSR resource in the Kubernetes cluster.</p>
+<h3 id="section-step-5-approving-the-csr">Step 5: Approving the CSR:</h3>
+<p>After applying the CSR, need to approve it.</p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl certificate approve username</span>
+</code></pre>
+<p>This command approves the CSR, allowing the Kubernetes CA to issue a certificate.</p>
+<h3 id="section-step-6-retrieving-the-certificate">Step 6: Retrieving the Certificate:</h3>
+<p>Retrieve the approved certificates.</p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl get csr username -o jsonpath=&#39;{.status.certificate}&#39; | base64 --decode &gt; username.crt</span>
+</code></pre>
+<h2 id="section-create-role-and-rolebinding">Create Role and RoleBinding:</h2>
+<h3 id="section-role">Role:</h3>
+<p>Defines a set of permissions within a namespace.</p>
+<h4 id="section-rolebinding">RoleBinding:</h4>
+<p>Assigns the permissions defined in a Role to a user, group, or service account within a namespace.</p>
+<p>Let's say we have a Kubernetes cluster, and we want to allow a user named &lt;username&gt; to read pod information in the namespace.</p>
+<ol>
+<li>
+<p><strong>Create the Role:</strong> The Role pod-reader allows reading pod information (get, watch, list).</p>
+</li>
+<li>
+<p><strong>Create the RoleBinding:</strong> The RoleBinding read-pods binds the pod-reader Role to the user.</p>
+</li>
+</ol>
+<p>Create a role using the command <code>vi role.yaml</code> and paste the Yaml file give below.</p>
+<pre><code class="language-yaml"><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Role</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io/v1</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pod-reader</span>
+<span class="nt">rules</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiGroups</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">resources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;pods&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">verbs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;get&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;watch&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;list&quot;</span><span class="p p-Indicator">]</span>
+<span class="nn">---</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RoleBinding</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io/v1</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read-pods</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
+<span class="nt">subjects</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">User</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">username</span>
+<span class="w">  </span><span class="nt">apiGroup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io</span>
+<span class="nt">roleRef</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Role</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pod-reader</span>
+<span class="w">  </span><span class="nt">apiGroup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io</span>
+</code></pre>
+<p>With the help of this file, we are trying to tell Kubernetes that the user who has the role of &quot;pod reader&quot; can only &quot;get&quot;, &quot;watch&quot; or &quot; list &quot; pods.</p>
+<p>After this apply the role using the command <code>kubectl apply -f role.yaml</code>.</p>
+<h2 id="section-set-up-kubeconfig">Set up kubeconfig</h2>
+<p>Configure the kubeconfig file to include the new user credentials and context.</p>
+<h3 id="section-set-user-credentials">Set User Credentials</h3>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl config set-credentials user --client-certificate=user.crt --client-key=user.key</span>
+</code></pre>
+<h3 id="section-verify-contexts">Verify Contexts</h3>
+<p>Checking the existing contexts to ensure you are not overwriting any important configurations:</p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl config get-contexts</span>
+</code></pre>
+<h3 id="section-set-up-user-context">Set Up User Context</h3>
+<p>Create a new context for the user &lt;username&gt;:</p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl config set-context user-context --cluster=kubernetes --namespace=default --user=&lt;username&gt;</span>
+</code></pre>
+<h3 id="section-use-the-new-context">Use the New Context</h3>
+<p>Switch to the new context to start using it.</p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl config use-context user-context &lt;context-name&gt;</span>
+</code></pre>
+<h3 id="section-verify-the-configuration">Verify the configuration</h3>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl config current-context &lt;context-name&gt;</span>
+</code></pre>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl config view</span>
+</code></pre>
+<p>Replace <strong>&lt;context-name&gt;</strong> with your context name and <strong>&lt;user-name&gt;</strong> with your user name.</p>
+<h2 id="section-resources">Resources:</h2>
+<p><a href="https://www.youtube.com/@kshindi">Kubesimplify Hindi Channel</a> - <a href="https://hashnode.com/@Saiyampathak">Saiyam Pathak</a></p>
+<p><a href="https://www.youtube.com/live/42oYVt0k5bc?si=NxqzkrAK_OL75EFY">kubeconfig file detailed video</a> - <a href="https://hashnode.com/@Saiyampathak">Saiyam Pathak</a></p>
+<p><a href="https://youtube.com/playlist?list=PL2z28C0cnXhMSIN0JyZkI1XBg1K3VZ3cV&amp;si=aVYqUKJ8suk3IkOp">Kubernetes bootcamp</a> - <a href="https://hashnode.com/@Saiyampathak">Saiyam Pathak</a></p>
+<h2 id="section-conclusion">Conclusion:</h2>
+<p>In this blog, we explored the structure of the kubeconfig file, how to create and manage contexts, and the commands necessary to interact with Kubernetes clusters. With this knowledge, you should be able to customize your kubeconfig file to suit your specific needs, ensuring a more streamlined and efficient workflow.</p>
+<p>If you find this worth reading then do like and comment with your thoughts on the points discussed above.</p>
+<p>Make sure to follow me ❤️😊 :</p>
+<p><a href="https://x.com/lavishpal408?t=G79kqLmVAx5nk6wNJkmMeQ&amp;s=09">Twitter</a> and <a href="https://www.linkedin.com/in/lavish-pal-678165220">LinkedIn</a></p>
+</div><p><a href="https://lavishblog.hashnode.dev/demystify-the-kubeconfig-file?utm_source=hashnode&amp;utm_medium=feed">Originally published on Hashnode</a></p></article>
+      <nav class="post-neighbors" aria-label="Related articles"><a href="/posts/understanding-lexer-in-golang-and-types/"><small>Newer</small>Understanding Lexer in Golang and Types</a></nav></main><footer><a class="brand" href="../../index.html">Lavish Pal</a><span>Greater Noida, India</span><a href="../../contact.html">Get in touch</a></footer></body></html>
+<!-- Generated by build.py from Markdown -->

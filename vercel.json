@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "python3 -m pip install --target .build-deps -r requirements.txt",
+  "buildCommand": "PYTHONPATH=.build-deps python3 build.py --dist",
+  "outputDirectory": "dist"
+}

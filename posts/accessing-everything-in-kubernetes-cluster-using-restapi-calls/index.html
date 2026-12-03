@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accessing everything in Kubernetes Cluster using REST API Calls · Lavish Pal</title><meta name="description" content="A deep dive into accessing Kubernetes resources through REST API calls, including the concepts of Group, Version, Kind (GVK) and Group, Version, Resource (GVR).">
+<link rel="icon" href="../../assets/mark.svg"><link rel="stylesheet" href="../../assets/site.css"><script src="../../assets/site.js" defer></script><link rel="canonical" href="https://lavish-portfolio-rho.vercel.app/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Accessing everything in Kubernetes Cluster using REST API Calls">
+<meta property="og:description" content="A deep dive into accessing Kubernetes resources through REST API calls, including the concepts of Group, Version, Kind (GVK) and Group, Version, Resource (GVR).">
+<meta property="og:url" content="https://lavish-portfolio-rho.vercel.app/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls/">
+<meta property="og:image" content="https://lavish-portfolio-rho.vercel.app/assets/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls-2ddcda1f.webp">
+<meta property="article:published_time" content="2024-09-23">
+<meta property="article:modified_time" content="2024-09-23">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Accessing everything in Kubernetes Cluster using REST API Calls">
+<meta name="twitter:description" content="A deep dive into accessing Kubernetes resources through REST API calls, including the concepts of Group, Version, Kind (GVK) and Group, Version, Resource (GVR).">
+<meta name="twitter:image" content="https://lavish-portfolio-rho.vercel.app/assets/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls-2ddcda1f.webp"><link rel="alternate" type="application/rss+xml" title="Lavish Pal · Writing" href="../../feed.xml"><link rel="stylesheet" href="../../assets/blog.css"><script defer src="../../assets/blog.js"></script><link rel="stylesheet" href="../../assets/highlight.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="bar"><a class="brand" href="../../index.html">Lavish Pal</a><button hidden id="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav aria-label="Main" id="navigation"><a href="../../index.html">Home</a><a href="../../experience.html">Experience</a><a href="../../open-source.html">Open Source</a><a href="../../projects.html">Projects</a><a href="../../writing.html" aria-current="page">Writing</a><a href="../../talks.html">Talks</a><a href="../../community.html">Community</a><a href="../../contact.html">Contact</a></nav></div></header>
+<main id="main"><article class="post"><header><a href="/writing.html">Back to Writing</a>
+      <h1>Accessing everything in Kubernetes Cluster using REST API Calls</h1><p>A deep dive into accessing Kubernetes resources through REST API calls, including the concepts of Group, Version, Kind (GVK) and Group, Version, Resource (GVR).</p><span class="meta"><time datetime="2024-09-23">Sep 23, 2024</time> · 8 min read</span><ul class="post-tags" aria-label="Topics"><li>Kubernetes</li><li>REST API</li><li>GVK</li><li>GVR</li><li>API</li></ul></header>
+      <img class="post-cover" src="/assets/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls-2ddcda1f.webp" alt=""><details class="post-toc" open><summary>On this page</summary><ul><li class="depth-1"><a href="#section-what-is-gvk-and-gvr">What is GVK and GVR?</a></li><li class="depth-2"><a href="#section-kind">Kind:</a></li><li class="depth-2"><a href="#section-group">Group:</a></li><li class="depth-2"><a href="#section-version">Version:</a></li><li class="depth-2"><a href="#section-resource">Resource:</a></li><li class="depth-1"><a href="#section-create-a-service-account">Create a Service account:</a></li><li class="depth-1"><a href="#section-create-cluster-role-binding">Create Cluster Role Binding:</a></li><li class="depth-1"><a href="#section-create-a-token">Create a token:</a></li><li class="depth-2"><a href="#section-output">Output:</a></li><li class="depth-2"><a href="#section-expose-the-token">Expose the token:</a></li><li class="depth-2"><a href="#section-view-the-api-server">View the API Server:</a></li><li class="depth-1"><a href="#section-create-a-deployment-using-curl-command">Create a Deployment using curl command:</a></li><li class="depth-1"><a href="#section-list-deployments">List Deployments:</a></li><li class="depth-1"><a href="#section-list-pods">List Pods:</a></li><li class="depth-1"><a href="#section-resources">Resources:</a></li><li class="depth-1"><a href="#section-conclusion">Conclusion:</a></li></ul></details><div class="post-body"><p>In the <a href="https://lavishblog.hashnode.dev/demystify-the-kubeconfig-file">previous blog</a> we explored the structure of the kubeconfig file, how to create and manage contexts, and the commands necessary to interact with Kubernetes clusters.</p>
+<p>In this blog we will be deep diving into how you can access Kubernetes cluster using RESTAPI Calls and concepts of GVK(Group Version Kind) and GVR(Group Version Resource).</p>
+<p><img src="/assets/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls-69384a7c.webp" alt="" /></p>
+<p>Now let's understand from the above picture that the request which user is sending <code>kubectl run nginx --image=nginx</code> to API Server no matter how you send it, it will go in json form, even if you send it into yaml, it will get converted and go in json form. It is simply known as RESTAPI Call.</p>
+<p><strong>API Server is the software utility which is an Endpoints and we can directly access these endpoints through RESTAPI Calls, even we don't need kubectl for this.</strong></p>
+<p>But before going deep into RESTAPI Calls, Let's understand some more important concepts for getting the better understanding.</p>
+<p><strong>Let's run a command :</strong></p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl run demo --image=nginx --dry-run=client -oyaml</span>
+</code></pre>
+<p>By running this command user is generating the YAML configuration for a pod names <code>demo</code> that runs the <code>nginx</code> image, but user is not actually creating the pod in the Kubernetes cluster. Instead, user is just viewing the YAML output.</p>
+<p><strong>You can see the Output below:</strong></p>
+<p><img src="/assets/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls-1ae08b74.webp" alt="" /></p>
+<p>Let's understand the above two lines for now:</p>
+<ol>
+<li>
+<p><strong>apiVersion:</strong> This shows that the API version used for this resource is <code>v1</code>. It is the core API version for Kubernetes resources like Pods.</p>
+</li>
+<li>
+<p><strong>kind:</strong> Specifies the type of resource being created. In this case, it is a <code>Pod</code>.</p>
+</li>
+</ol>
+<p><strong>Let's take another example for get the better understanding of apiVersion and kind.</strong></p>
+<p>Run a command :</p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl create deploy demo --image=nginx --dry-run=client -oyaml</span>
+</code></pre>
+<p>Running this command shows the output of a <code>kubectl create deploy</code> command with the <code>--dry-run=client</code> and <code>-o yaml</code> options, which generates the YAML representation of a Kubernetes <strong>Deployment</strong> without actually creating it in the cluster.</p>
+<p>You can see the Output below.</p>
+<p><img src="/assets/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls-5d24f5fc.webp" alt="" /></p>
+<p>Let's understand the apiVersion and kind in this file also.</p>
+<ol>
+<li>
+<p><strong>apiVersion: apps/v1</strong></p>
+<ul>
+<li><strong>apiVersion</strong> specifies the version of the Kubernetes API to use. Here, <code>apps/v1</code> is used for Deployments, which is part of the apps API group.</li>
+</ul>
+</li>
+<li>
+<p><strong>kind: Deployment</strong></p>
+<ul>
+<li><strong>kind</strong> indicates the type of resource being defined. In this case, it’s a <strong>Deployment</strong>, which manages a set of identical Pods.</li>
+</ul>
+</li>
+</ol>
+<p><em><strong>So, there are two things GVK(Group Version Kind) and GVR(Group Version Resource)</strong></em></p>
+<p>Let’s understand the role of GVK and GVR in above scenario. In above pictures what we are trying to say is “Hey Kubernetes, create a deploy for me”.</p>
+<p><img src="/assets/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls-f9744818.webp" alt="" /></p>
+<p>Now here comes a trick question😁 : What is deployment here?</p>
+<p>Deployment is ***Kind *** here and when it goes into RESTAPI call then it is ***Resource *** . Kind and Resource are same, Resource is just plural of Kind.</p>
+<p>Now, before you get angry and lose your temper, let’s understand What is GVK and GVR?</p>
+<h2 id="section-what-is-gvk-and-gvr">What is GVK and GVR?</h2>
+<p>GVK stands for Group Version Kind, GVR stands for Group Version Resource.</p>
+<p>Group Version Resource and this is what drives the Kubernetes API Server structure. We will cover exactly what the terminology means for Groups, Versions, Resources (and Kinds) and how they fit into the Kubernetes API.</p>
+<h3 id="section-kind">Kind:</h3>
+<p>Kinds in Kubernetes relate to the object you are trying to interact with. A <code>pod</code> or <code>deployment</code> would be your Kind.</p>
+<p>There are three categories of Kinds:</p>
+<ol>
+<li>
+<p><strong>Objects</strong>: These represent individual resources like Pods, Endpoints, Deployments, etc.</p>
+</li>
+<li>
+<p><strong>Lists</strong>: These are collections of multiple resources of the same Kind, such as a Pod List or Node List.</p>
+</li>
+<li>
+<p><strong>Special Purpose</strong>: These Kinds are used for specific actions on resources or for non-persistent objects, such as <code>/binding</code> or <code>/scale</code>.</p>
+</li>
+</ol>
+<h3 id="section-group">Group:</h3>
+<p>A group is simply a collection of kinds. You can have kinds such as ReplicaSets, StatefulSets, and Deployments which are all part of the <code>apps</code> group.</p>
+<ul>
+<li>
+<p>The API group is a way to categorize related API resources in Kubernetes.</p>
+</li>
+<li>
+<p>Resources in the same group share similar purposes, and grouping makes it easier to organize and evolve the API.</p>
+</li>
+<li>
+<p>Some common groups are:</p>
+<ul>
+<li>
+<p><code>apps</code>: Used for managing applications, such as <code>Deployment</code>, <code>StatefulSet</code>, etc.</p>
+</li>
+<li>
+<p><code>core</code> (or sometimes referred to as the empty group <code>&quot;&quot;</code>): Contains core resources like <code>Pod</code>, <code>Service</code>, <code>Namespace</code>, etc.</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="section-version">Version:</h3>
+<p>Versions allow Kubernetes to release groups as tagged versions. Here are the versions that Kubernetes has available.</p>
+<ul>
+<li>
+<p><strong>Alpha</strong> : This is usually disabled by default since they should only be used for testing. You may see these labeled as <code>v1alpha1</code></p>
+</li>
+<li>
+<p><strong>Beta</strong> : This is enabled by default. However there is no guarantee that any further beta or stable releases will be backwards compatible. You may see these labeled as <code>v1beta1</code></p>
+</li>
+<li>
+<p><strong>Stable</strong> : These have reached maturity and will be around for further releases. You may see these labeled as <code>v1</code></p>
+</li>
+</ul>
+<p>A group can exist within any of these versions, or even across multiple versions. Typically, a group starts in the Alpha stage, then progresses to Beta, and eventually reaches the Stable phase.</p>
+<h3 id="section-resource">Resource:</h3>
+<p>Resource is an API object that represents a specific entity or component in the system. The resource is an identifier that receives and returns a its corresponding kind. Resources also expose CRUD actions for that <code>Kind</code> .</p>
+<p>Now you get the clear Understanding of GVK and GVR. So, let’s move on to the Hand’s on part.</p>
+<blockquote>
+<p>“Let's go. Let's go! Let's practice.” — Hardball (2001)</p>
+</blockquote>
+<h2 id="section-create-a-service-account">Create a Service account:</h2>
+<p>A Service Account allows pods to interact with the Kubernetes API and can be associated with specific permissions through <strong>Role</strong> or <strong>ClusterRole</strong> bindings.</p>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl create serviceaccount lavish --namespace default</span>
+</code></pre>
+<p>Let’s understand what we are trying to say with the help of above command:</p>
+<ul>
+<li>
+<p><strong>kubectl:</strong> This is the tool you use to talk to your Kubernetes cluster.</p>
+</li>
+<li>
+<p><strong>create serviceaccount:</strong> You’re creating a new &quot;service account,&quot; which is like a user in Kubernetes but for applications or processes, not for humans.</p>
+</li>
+<li>
+<p><strong>lavish:</strong> This is the name you're giving to the service account.</p>
+</li>
+<li>
+<p><strong>--namespace default:</strong> This tells Kubernetes to create the service account in the &quot;default&quot; namespace, which is like a folder or section in your cluster where things are kept</p>
+</li>
+</ul>
+<h2 id="section-create-cluster-role-binding">Create Cluster Role Binding:</h2>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl create clusterrolebinding lavish-clusteradmin-binding --clusterrole=cluster-admin --serviceaccount=default:lavish</span>
+</code></pre>
+<ul>
+<li>
+<p><strong>kubectl create clusterrolebinding:</strong> Creating a &quot;cluster role binding,&quot; which links permissions (roles) to a user, group, or service account.</p>
+</li>
+<li>
+<p><strong>lavish-clusteradmin-binding:</strong> This is the name we're giving to the cluster role binding. In this case, it is &quot;lavish-clusteradmin-binding.&quot;</p>
+</li>
+<li>
+<p><strong>--clusterrole=cluster-admin:</strong> You are assigning the &quot;cluster-admin&quot; role, which has the highest level of access in Kubernetes, to someone. This role lets the account do anything across the entire cluster.</p>
+</li>
+<li>
+<p><strong>--serviceaccount=default:</strong> You are giving these permissions to the service account named <strong>lavish</strong> in the &quot;default&quot; namespace.</p>
+</li>
+</ul>
+<blockquote>
+<p><strong>Replace &lt;lavish&gt; with your service account name.</strong></p>
+</blockquote>
+<h2 id="section-create-a-token">Create a token:</h2>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl create token lavish</span>
+</code></pre>
+<h3 id="section-output">Output:</h3>
+<p><img src="/assets/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls-e084eeab.webp" alt="" /></p>
+<p>Now we want to talk to Kubernetes but we will not use kubectl or kubeconfig. With this token we are directly trying to talk to API Server.</p>
+<h3 id="section-expose-the-token">Expose the token:</h3>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">TOKEN= &lt;output from above&gt;</span>
+</code></pre>
+<h3 id="section-view-the-api-server">View the API Server:</h3>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">APISERVER=$(kubectl config view --minify -o jsonpath=&#39;{.clusters[0].cluster.server}&#39;)</span>
+</code></pre>
+<h2 id="section-create-a-deployment-using-curl-command">Create a Deployment using curl command:</h2>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">kubectl create deployment nginx --image=nginx --dry-run=client -o json &gt; deploy.json</span>
+</code></pre>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">curl -X POST $APISERVER/apis/apps/v1/namespaces/default/deployments \</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">-H &quot;Authorization</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Bearer $TOKEN&quot; \</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">-H &#39;Content-Type</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">application/json&#39; \</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">-d @deploy.json \</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">-k</span>
+</code></pre>
+<h2 id="section-list-deployments">List Deployments:</h2>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">curl -X GET $APISERVER/apis/apps/v1/namespaces/default/deployments -H &quot;Authorization</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Bearer $TOKEN&quot; -k</span>
+</code></pre>
+<p><strong>Command Breakdown:</strong></p>
+<ul>
+<li>
+<p><strong>curl</strong>:</p>
+<ul>
+<li>Curl is a command-line tool used for making HTTP requests to a server. Here, it’s being used to talk to the Kubernetes API server.</li>
+</ul>
+</li>
+<li>
+<p><strong>-X GET</strong>:</p>
+<ul>
+<li>This specifies the HTTP method being used. <code>GET</code> is used to request data from the server. You’re asking the API server to provide information, not make any changes.</li>
+</ul>
+</li>
+<li>
+<p><strong>$APISERVER</strong>:</p>
+<ul>
+<li>This is a variable that should contain the URL of your Kubernetes API server.</li>
+</ul>
+</li>
+<li>
+<p><strong>/apis/apps/v1/namespaces/default/deployments</strong>:</p>
+<ul>
+<li>
+<p>This is the specific API endpoint you're querying.</p>
+<ul>
+<li>
+<p><strong>/apis/apps/v1</strong>: Refers to the <code>apps</code> API group, version <code>v1</code>, where Kubernetes stores deployment-related resources.</p>
+</li>
+<li>
+<p><strong>/namespaces/default</strong>: Specifies that you want information from the <code>default</code> namespace.</p>
+</li>
+<li>
+<p><strong>/deployments</strong>: Refers to the &quot;deployments&quot; resource. A deployment is a way to manage applications in Kubernetes. So, this part of the URL means you’re requesting a list of all the deployments in the &quot;default&quot; namespace.</p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>-H &quot;Authorization: Bearer $TOKEN&quot;</strong>:</p>
+<ul>
+<li>
+<p>This adds a header to the HTTP request. In this case, you're passing an <strong>Authorization</strong> header with a <strong>Bearer Token</strong>.</p>
+</li>
+<li>
+<p><strong>$TOKEN</strong> is a variable that should contain a valid authentication token for Kubernetes. The token proves that you have permission to make the request. It's typically a service account token or a personal access token.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>-k</strong>:</p>
+<ul>
+<li>This flag tells <code>curl</code> to ignore SSL certificate warnings. If you're connecting to a Kubernetes API server over HTTPS without a valid certificate or a certificate signed by an untrusted CA, this flag ensures that the connection still works.</li>
+</ul>
+</li>
+</ul>
+<h2 id="section-list-pods">List Pods:</h2>
+<pre><code class="language-yaml"><span class="l l-Scalar l-Scalar-Plain">curl -X GET $APISERVER/api/v1/namespaces/default/pods \</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">-H &quot;Authorization</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Bearer $TOKEN&quot; \</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">-k</span>
+</code></pre>
+<h2 id="section-resources">Resources:</h2>
+<p><a href="https://www.youtube.com/@kshindi">Kubesimplify Hindi Channel</a> - <a href="https://hashnode.com/@Saiyampathak">Saiyam Pathak</a></p>
+<p><a href="https://www.youtube.com/live/42oYVt0k5bc?si=NxqzkrAK_OL75EFY">kubeconfig file detailed video</a> - <a href="https://hashnode.com/@Saiyampathak">Saiyam Pathak</a></p>
+<p><a href="https://youtube.com/playlist?list=PL2z28C0cnXhMSIN0JyZkI1XBg1K3VZ3cV&amp;si=aVYqUKJ8suk3IkOp">Kubernetes bootcamp</a> - <a href="https://hashnode.com/@Saiyampathak">Saiyam Pathak</a></p>
+<h2 id="section-conclusion">Conclusion:</h2>
+<p>In this blog, we explored how to access Kubernetes clusters without using <code>kubectl</code> or a Kubeconfig file by directly interacting with the Kubernetes API server using the <code>curl</code> command. We also discussed the concepts of <strong>GVK</strong> (Group, Version, Kind) and <strong>GVR</strong> (Group, Version, Resource), which help in identifying and working with different resources in the Kubernetes API.</p>
+<p>If you find this worth reading then do like and comment with your thoughts on the points discussed above.</p>
+<p>Make sure to follow me ❤️😊 :</p>
+<p><a href="https://x.com/lavishpal408?t=G79kqLmVAx5nk6wNJkmMeQ&amp;s=09">Twitter</a> and <a href="https://www.linkedin.com/in/lavish-pal-678165220">LinkedIn</a></p>
+</div><p><a href="https://lavishblog.hashnode.dev/accessing-everything-in-kubernetes-cluster-using-restapi-calls?utm_source=hashnode&amp;utm_medium=feed">Originally published on Hashnode</a></p></article>
+      <nav class="post-neighbors" aria-label="Related articles"><a href="/posts/variables-in-golang/"><small>Older</small>Variables in Golang</a><a href="/posts/lfx-mentorship-experience-kubernetes/"><small>Newer</small>LFX Mentorship Experience: Kubernetes</a></nav></main><footer><a class="brand" href="../../index.html">Lavish Pal</a><span>Greater Noida, India</span><a href="../../contact.html">Get in touch</a></footer></body></html>
+<!-- Generated by build.py from Markdown -->

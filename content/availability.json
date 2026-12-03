@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "label": "Open to Work",
+  "message": "Currently exploring opportunities",
+  "roles": [
+    "DevOps Engineer",
+    "Platform Engineer",
+    "Cloud Engineer",
+    "Site Reliability Engineer (SRE)"
+  ],
+  "location": "Greater Noida, India",
+  "remote": "Open to remote opportunities"
+}

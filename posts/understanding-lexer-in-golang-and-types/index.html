@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Understanding Lexer in Golang and Types · Lavish Pal</title><meta name="description" content="A look at how a lexer reads a Go program and how types shape its data.">
+<link rel="icon" href="../../assets/mark.svg"><link rel="stylesheet" href="../../assets/site.css"><script src="../../assets/site.js" defer></script><link rel="canonical" href="https://lavish-portfolio-rho.vercel.app/posts/understanding-lexer-in-golang-and-types/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Understanding Lexer in Golang and Types">
+<meta property="og:description" content="A look at how a lexer reads a Go program and how types shape its data.">
+<meta property="og:url" content="https://lavish-portfolio-rho.vercel.app/posts/understanding-lexer-in-golang-and-types/">
+<meta property="og:image" content="https://lavish-portfolio-rho.vercel.app/assets/posts/understanding-lexer-in-golang-and-types-3468525c.webp">
+<meta property="article:published_time" content="2024-09-05">
+<meta property="article:modified_time" content="2024-09-05">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Understanding Lexer in Golang and Types">
+<meta name="twitter:description" content="A look at how a lexer reads a Go program and how types shape its data.">
+<meta name="twitter:image" content="https://lavish-portfolio-rho.vercel.app/assets/posts/understanding-lexer-in-golang-and-types-3468525c.webp"><link rel="alternate" type="application/rss+xml" title="Lavish Pal · Writing" href="../../feed.xml"><link rel="stylesheet" href="../../assets/blog.css"><script defer src="../../assets/blog.js"></script><link rel="stylesheet" href="../../assets/highlight.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="bar"><a class="brand" href="../../index.html">Lavish Pal</a><button hidden id="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav aria-label="Main" id="navigation"><a href="../../index.html">Home</a><a href="../../experience.html">Experience</a><a href="../../open-source.html">Open Source</a><a href="../../projects.html">Projects</a><a href="../../writing.html" aria-current="page">Writing</a><a href="../../talks.html">Talks</a><a href="../../community.html">Community</a><a href="../../contact.html">Contact</a></nav></div></header>
+<main id="main"><article class="post"><header><a href="/writing.html">Back to Writing</a>
+      <h1>Understanding Lexer in Golang and Types</h1><p>A look at how a lexer reads a Go program and how types shape its data.</p><span class="meta"><time datetime="2024-09-05">Sep 05, 2024</time> · 5 min read</span><ul class="post-tags" aria-label="Topics"><li>Go</li><li>Types</li></ul></header>
+      <img class="post-cover" src="/assets/posts/understanding-lexer-in-golang-and-types-3468525c.webp" alt=""><details class="post-toc" open><summary>On this page</summary><ul><li class="depth-1"><a href="#section-what-is-lexer">What is Lexer?</a></li><li class="depth-1"><a href="#section-why-lexer">Why Lexer?</a></li><li class="depth-1"><a href="#section-types-in-golang">Types in Golang</a></li><li class="depth-2"><a href="#section-what-are-types-in-go">What Are Types in Go?</a></li><li class="depth-3"><a href="#section-1-basic-types">1. Basic types:</a></li><li class="depth-4"><a href="#section-string-type">String Type</a></li><li class="depth-4"><a href="#section-boolean-type">Boolean Type</a></li><li class="depth-3"><a href="#section-2-composite-types">2. Composite Types</a></li><li class="depth-4"><a href="#section-arrays">Arrays</a></li><li class="depth-4"><a href="#section-slices">Slices</a></li><li class="depth-4"><a href="#section-maps">Maps</a></li><li class="depth-4"><a href="#section-structs">Structs</a></li><li class="depth-4"><a href="#section-pointers">Pointers</a></li><li class="depth-4"><a href="#section-functions-as-types">Functions as Types</a></li><li class="depth-1"><a href="#section-conclusion">Conclusion</a></li></ul></details><div class="post-body"><p>In the world of programming, a lexer plays a crucial role in compilation or interpretation. But before that I want to bring your attention to the program which we have written in the <a href="https://lavishblog.hashnode.dev/installing-the-go-on-windows-11-and-running-your-first-hello-world-program">previous blog</a> .</p>
+<p>So as you might have already noticed that there are some places where you can put semicolon you are allowed to do so but in some places you should not be putting up the semicolon like before parenthesis.</p>
+<p>And there is a place where you can put up the semicolon</p>
+<pre><code class="language-go"><span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">(){</span>
+<span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Hello world&quot;</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p>but as soon as I save this file the semicolon automatically removed it automatically removes my semicolon but there are some places where it is not automatically going to remove it for example the for loop a special syntax of if loop so what is going on and how is it removing it and still the code is working fine now the actual answer is that you should be putting up semicolon at every single place but eventually team realized that there are some places where you shouldn't be putting up so that lexer can come in.</p>
+<h2 id="section-what-is-lexer">What is Lexer?</h2>
+<p>A lexer, which is also sometimes referred to as a scanner, reads a source program and converts the input into what is known as a token stream. These tokens can represent keywords, operators, identifiers, literals, and more. The process of converting the input text into tokens is called lexical analysis.</p>
+<h2 id="section-why-lexer">Why Lexer?</h2>
+<p>When you write a program, it's just a bunch of text to the computer. The lexer’s job is to take that text and break it into smaller, understandable pieces called tokens. These tokens are like the building blocks of the code (such as keywords, variables, numbers, and operators).</p>
+<h2 id="section-types-in-golang">Types in Golang</h2>
+<p>Golang, is a statically typed language, meaning variables must have a defined type. The type system in Go is robust, providing various options for storing different kinds of data.</p>
+<h3 id="section-what-are-types-in-go">What Are Types in Go?</h3>
+<p>Sometimes types even define that you are going to make a thing a public or the private itself the first initial capital letter usually is going to provide the idea that whether the thing is actually public or private.</p>
+<p>Almost everything in the Golang is a type just like in the Javascript everything is almost like an object.</p>
+<p><strong>For example:</strong></p>
+<p>Here you can see that in the <code>fmt.Println</code> the <strong>p</strong> is capital allowing that wherever this module was written this print line function was exported publicly so that anybody can use it. There are definitely some inbuilt function or internal functions that might be helping this print line to print that but they are not exported.</p>
+<p>In Golang type can be broadly categorized into <strong>basic types</strong> and <strong>composite types</strong>.</p>
+<h4 id="section-1-basic-types">1. Basic types:</h4>
+<p><img src="/assets/posts/understanding-lexer-in-golang-and-types-3df76d16.webp" alt="" /></p>
+<ol>
+<li>
+<h5 id="section-string-type"><strong>String Type</strong></h5>
+<p>Strings in Go are sequences of characters enclosed in double quotes. They are immutable, meaning once defined, they cannot be changed.</p>
+<p><strong>For example</strong> : <code>var message string = &quot;Hello, Go!&quot;</code></p>
+</li>
+<li>
+<h5 id="section-boolean-type"><strong>Boolean Type</strong></h5>
+<p>The <code>bool</code> type is used to represent truth values, <code>true</code> or <code>false</code>.</p>
+<p><strong>For example</strong>: <code>var isGoFun bool = true</code></p>
+</li>
+<li>
+<p><strong>Integers</strong>: Used to represent whole numbers (positive, negative, or zero).</p>
+<ul>
+<li>
+<p>Signed integers: <code>int8</code>, <code>int16</code>, <code>int32</code>, <code>int64</code>, and <code>int</code> (platform-specific).</p>
+</li>
+<li>
+<p>Unsigned integers: <code>uint8</code>, <code>uint16</code>, <code>uint32</code>, <code>uint64</code>, and <code>uint</code> (non-negative).</p>
+</li>
+</ul>
+<p><strong>For example:</strong> <code>var a int = 100 // signed integer</code></p>
+<p><code>var b uint = 50 // unsigned integer</code></p>
+</li>
+<li>
+<p><strong>Floating-Point Numbers</strong>: Used to represent numbers with decimal points.</p>
+<ul>
+<li><code>float32</code> and <code>float64</code>.</li>
+</ul>
+<p><strong>For example:</strong> <code>var c float32 = 3.14</code></p>
+<p><code>var d float64 = 2.71828</code></p>
+</li>
+<li>
+<p><strong>Complex Numbers</strong>: Go also supports complex numbers with real and imaginary parts.</p>
+<ul>
+<li><code>complex64</code> (using two <code>float32</code> values) and <code>complex128</code> (using two <code>float64</code> values).</li>
+</ul>
+<p><strong>For example:</strong> <code>var e complex64 = 1 + 2i</code></p>
+</li>
+</ol>
+<h4 id="section-2-composite-types">2. Composite Types</h4>
+<p><img src="/assets/posts/understanding-lexer-in-golang-and-types-372e0cf1.webp" alt="" /></p>
+<ol>
+<li>
+<h5 id="section-arrays"><strong>Arrays</strong></h5>
+<p>An array is a fixed-length sequence of elements of the same type. Once defined, its size cannot change.</p>
+</li>
+<li>
+<h5 id="section-slices"><strong>Slices</strong></h5>
+<p>A slice is a more flexible, dynamic version of an array. It can grow and shrink as needed.</p>
+</li>
+<li>
+<h5 id="section-maps"><strong>Maps</strong></h5>
+<p>A map is a collection of key-value pairs, where each key is unique, and you can use it to look up values.</p>
+</li>
+<li>
+<h5 id="section-structs"><strong>Structs</strong></h5>
+<p>A struct is a composite type that groups together fields, which can be of different types. Structs are useful for creating custom types that represent more complex data structures.</p>
+</li>
+<li>
+<h5 id="section-pointers"><strong>Pointers</strong></h5>
+<p>Pointers store the memory address of another variable. In Go, pointers are denoted by the <code>*</code> symbol.</p>
+</li>
+<li>
+<h5 id="section-functions-as-types"><strong>Functions as Types</strong></h5>
+<p>In Go, functions can also be assigned to variables and passed around as types, making Go a functional programming-friendly language.</p>
+</li>
+</ol>
+<h2 id="section-conclusion">Conclusion</h2>
+<p>In this blog, we explored two fundamental aspects of the Go programming language: how the lexer works and the various types available in Go. Understanding these two elements is crucial for anyone working with Go, whether you're building simple scripts or large-scale applications.</p>
+<p>If you find this worth reading then do like and comment with your thoughts on the points discussed above.</p>
+<p>Make sure to follow me ❤️😊 :</p>
+<p><a href="https://x.com/lavishpal408?t=G79kqLmVAx5nk6wNJkmMeQ&amp;s=09">Twitter</a> and <a href="http://linkedin.com/in/lavish-pal-678165220">LinkedIn</a></p>
+</div><p><a href="https://lavishblog.hashnode.dev/understanding-lexer-in-golang-and-types">Originally published on Hashnode</a></p></article>
+      <nav class="post-neighbors" aria-label="Related articles"><a href="/posts/demystify-the-kubeconfig-file/"><small>Older</small>Demystify the kubeconfig file</a><a href="/posts/variables-in-golang/"><small>Newer</small>Variables in Golang</a></nav></main><footer><a class="brand" href="../../index.html">Lavish Pal</a><span>Greater Noida, India</span><a href="../../contact.html">Get in touch</a></footer></body></html>
+<!-- Generated by build.py from Markdown -->

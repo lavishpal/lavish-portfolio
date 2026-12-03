@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Variables in Golang · Lavish Pal</title><meta name="description" content="How declarations, constants, and type inference work in Go.">
+<link rel="icon" href="../../assets/mark.svg"><link rel="stylesheet" href="../../assets/site.css"><script src="../../assets/site.js" defer></script><link rel="canonical" href="https://lavish-portfolio-rho.vercel.app/posts/variables-in-golang/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Variables in Golang">
+<meta property="og:description" content="How declarations, constants, and type inference work in Go.">
+<meta property="og:url" content="https://lavish-portfolio-rho.vercel.app/posts/variables-in-golang/">
+<meta property="og:image" content="https://lavish-portfolio-rho.vercel.app/assets/posts/variables-in-golang-b39a2065.webp">
+<meta property="article:published_time" content="2024-09-14">
+<meta property="article:modified_time" content="2024-09-14">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Variables in Golang">
+<meta name="twitter:description" content="How declarations, constants, and type inference work in Go.">
+<meta name="twitter:image" content="https://lavish-portfolio-rho.vercel.app/assets/posts/variables-in-golang-b39a2065.webp"><link rel="alternate" type="application/rss+xml" title="Lavish Pal · Writing" href="../../feed.xml"><link rel="stylesheet" href="../../assets/blog.css"><script defer src="../../assets/blog.js"></script><link rel="stylesheet" href="../../assets/highlight.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="bar"><a class="brand" href="../../index.html">Lavish Pal</a><button hidden id="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav aria-label="Main" id="navigation"><a href="../../index.html">Home</a><a href="../../experience.html">Experience</a><a href="../../open-source.html">Open Source</a><a href="../../projects.html">Projects</a><a href="../../writing.html" aria-current="page">Writing</a><a href="../../talks.html">Talks</a><a href="../../community.html">Community</a><a href="../../contact.html">Contact</a></nav></div></header>
+<main id="main"><article class="post"><header><a href="/writing.html">Back to Writing</a>
+      <h1>Variables in Golang</h1><p>How declarations, constants, and type inference work in Go.</p><span class="meta"><time datetime="2024-09-14">Sep 14, 2024</time> · 5 min read</span><ul class="post-tags" aria-label="Topics"><li>Go</li><li>Variables</li></ul></header>
+      <img class="post-cover" src="/assets/posts/variables-in-golang-b39a2065.webp" alt=""><details class="post-toc" open><summary>On this page</summary><ul><li class="depth-1"><a href="#section-what-is-a-variable-in-go">What is a Variable in Go?</a></li><li class="depth-1"><a href="#section-why-we-need-variables">Why we need Variables?</a></li><li class="depth-1"><a href="#section-declaration-of-variables">Declaration of Variables?</a></li><li class="depth-2"><a href="#section-long-declaration">Long Declaration</a></li><li class="depth-2"><a href="#section-short-declaration">Short Declaration</a></li><li class="depth-3"><a href="#section-rules">Rules :</a></li><li class="depth-2"><a href="#section-multiple-declaration">Multiple Declaration :</a></li><li class="depth-3"><a href="#section-multiple-short-declaration">Multiple short declaration :</a></li><li class="depth-1"><a href="#section-which-declaration-should-i-prefer">Which declaration should i prefer?</a></li><li class="depth-1"><a href="#section-how-are-variables-stored">How are variables stored?</a></li><li class="depth-1"><a href="#section-making-a-variable-accessible-to-other-packages">Making a variable accessible to other packages</a></li><li class="depth-1"><a href="#section-conclusion">Conclusion :</a></li></ul></details><div class="post-body"><p>When developing software, managing data efficiently is key to building robust and maintainable applications. In Go, two fundamental tools for handling data are <strong>variables</strong> and <strong>constants</strong>. Variables provide flexibility, allowing data to change throughout the program. Whether you're dealing with user inputs, API responses, or system configurations, understanding how to correctly use variables is essential for writing clean, efficient, and error-free code.</p>
+<p>In this blog, we’ll take a closer look at how to declare and work with variables in Go, exploring their syntax, characteristics, and best practices to help you leverage their full potential in your Go applications.</p>
+<p><img src="/assets/posts/variables-in-golang-ad188f69.gif" alt="Let'S Get Started GIF - Despicable Me Minions Lets Get ..." /></p>
+<h2 id="section-what-is-a-variable-in-go">What is a Variable in Go?</h2>
+<p><img src="/assets/posts/variables-in-golang-7aa2a1a8.webp" alt="" /></p>
+<ul>
+<li>
+<p><strong>Type</strong>: This defines the kind of data the variable can hold (e.g., integer, string, float, etc.). The arrow pointing to &quot;type&quot; illustrates that every variable has an associated type.</p>
+</li>
+<li>
+<p><strong>Value</strong>: This is the actual data or content stored in the variable. The variable contains this value, and it can change (in the case of non-constant variables).</p>
+</li>
+<li>
+<p><strong>Address</strong>: This refers to the memory location where the variable's value is stored. Every variable has a unique address in memory, which allows the system to retrieve its value.</p>
+</li>
+</ul>
+<h2 id="section-why-we-need-variables">Why we need Variables?</h2>
+<p>Without variables, programs would be restricted to working with static data, meaning all information or values would be fixed and unchangeable during execution. This significantly limits the program's capabilities since it could only use predefined, hardcoded data. <strong>Variables let us do dynamic things</strong>, such as getting user feedback and re-using the same value again.</p>
+<h2 id="section-declaration-of-variables">Declaration of Variables?</h2>
+<p>It's important to first understand zero-values. When you declare a variable without assigning a value, it automatically gets a zero-value based on its type. The zero-value varies depending on the type of variable you’re using.</p>
+<p><img src="/assets/posts/variables-in-golang-adc514a9.webp" alt="" /></p>
+<p>You can declare variables in various ways depending on the context and scope. The primary methods include using the <code>var</code> keyword, shorthand notation with <code>:=</code>, and declaring multiple variables simultaneously.</p>
+<h3 id="section-long-declaration">Long Declaration</h3>
+<p>The long declaration format is typically used to declare variables with their types explicitly defined. It allows for declaring multiple variables in a single statement.</p>
+<p>The name can be anything like Unicode like π, ∑, ∫, but not this: 😮. Its value is a zero-value of an int which is 0.</p>
+<p><strong>Syntax:</strong></p>
+<pre><code class="language-go"><span class="kd">var</span><span class="w"> </span><span class="nx">variableName1</span><span class="w"> </span><span class="nx">variableType1</span>
+<span class="kd">var</span><span class="w"> </span><span class="nx">variableName2</span><span class="w"> </span><span class="nx">variableType2</span>
+</code></pre>
+<p>Another way of declare multiple variables of the same type in one line:</p>
+<pre><code class="language-go"><span class="kd">var</span><span class="w"> </span><span class="nx">variableName1</span><span class="p">,</span><span class="w"> </span><span class="nx">variableName2</span><span class="w"> </span><span class="nx">variableType</span>
+</code></pre>
+<p><img src="/assets/posts/variables-in-golang-c96b98b6.webp" alt="" /></p>
+<h3 id="section-short-declaration">Short Declaration</h3>
+<p>Short variable declaration in Go, using the <code>:=</code> syntax, is a concise and convenient way to declare and initialize variables. This method simplifies the code by eliminating the need to specify variable types explicitly. The type of the variable is inferred from the assigned value.</p>
+<pre><code class="language-go"><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span>
+<span class="w">    </span><span class="nx">ageofuniverse</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">14000000000</span><span class="w">  </span><span class="c1">// variableName := value</span>
+<span class="w">	</span>
+<span class="w">  </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="nx">numberOfUser</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre>
+<h4 id="section-rules">Rules :</h4>
+<ol>
+<li>
+<p><strong>Declaration:</strong> The short declaration can only be used inside functions and cannot be used for package-level variables.</p>
+</li>
+<li>
+<p><strong>Shadowing:</strong> If a variable with the same name exists in the outer scope, the short declaration will shadow it within the function.</p>
+</li>
+</ol>
+<p><img src="/assets/posts/variables-in-golang-005e4ade.webp" alt="" /></p>
+<h3 id="section-multiple-declaration">Multiple Declaration :</h3>
+<p>You can declare multiple variables in one line, either with the same or different types.</p>
+<pre><code class="language-go"><span class="kd">var</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">age</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&quot;ageofuniverse&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">14000</span><span class="w"> </span><span class="c1">// name is string, age is int</span>
+</code></pre>
+<p><img src="/assets/posts/variables-in-golang-30cf2cbe.webp" alt="" /></p>
+<h4 id="section-multiple-short-declaration">Multiple short declaration :</h4>
+<p>You can use short variable declarations to declare and initialize multiple variables simultaneously within a function. This is a convenient way to handle multiple variables succinctly.</p>
+<p><strong>Example :</strong></p>
+<pre><code class="language-go"><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">age</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="s">&quot;numberofsubscriber&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span>
+
+<span class="w">    </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Name:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Age:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">age</span><span class="p">)</span>
+<span class="w">   </span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="section-which-declaration-should-i-prefer">Which declaration should i prefer?</h2>
+<p>Choose a long declaration if you don't know the data types of the variables beforehand; otherwise, opt for a short declaration. Use multiple declarations when you want to define several variables together or to enhance code readability, indicating that the variables will be used together.</p>
+<blockquote>
+<p>💡 Note that short declarations can't be used outside functions, including the <code>main</code> function.</p>
+</blockquote>
+<h2 id="section-how-are-variables-stored"><strong>How are variables stored?</strong></h2>
+<p>In Go, variables are stored in memory depending on their type and scope. Local variables are typically allocated on the stack, which is automatically managed and reclaimed when the function returns, while variables that need to persist beyond their scope are allocated on the heap and managed by Go's garbage collector.</p>
+<p>Value types (like integers and structs) are copied when assigned to another variable, whereas reference types (such as slices and maps) only copy the reference, not the data itself. Variables are initialized to zero values if no initial value is provided, and their scope and lifetime dictate where and how long they are accessible in the program.</p>
+<h2 id="section-making-a-variable-accessible-to-other-packages"><strong>Making a variable accessible to other packages</strong></h2>
+<p>This process is known as <em>exporting</em>. To define a variable in the package scope, you can only use a long declaration or a multiple declaration. After that, you need to capitalize its first letter.</p>
+<p>Let’s understand exporting with the help of example:</p>
+<p><img src="/assets/posts/variables-in-golang-c2284e94.webp" alt="" /></p>
+<p><img src="/assets/posts/variables-in-golang-fabe409f.webp" alt="" /></p>
+<h2 id="section-conclusion">Conclusion :</h2>
+<p>In this blog, we explored the different ways to declare and use variables in Go, from the traditional <code>var</code> keyword with explicit types to the shorthand <code>:=</code> notation that leverages type inference. We also covered in Go how variables are stored and about exporting with the suitable examples.</p>
+<p>If you find this worth reading then do like and comment with your thoughts on the points discussed above.</p>
+<p>Make sure to follow me ❤️😊 :</p>
+<p><a href="https://x.com/lavishpal408?t=G79kqLmVAx5nk6wNJkmMeQ&amp;s=09">Twitter</a> and <a href="http://linkedin.com/in/lavish-pal-678165220">LinkedIn</a></p>
+</div><p><a href="https://lavishblog.hashnode.dev/variables-in-golang">Originally published on Hashnode</a></p></article>
+      <nav class="post-neighbors" aria-label="Related articles"><a href="/posts/understanding-lexer-in-golang-and-types/"><small>Older</small>Understanding Lexer in Golang and Types</a><a href="/posts/accessing-everything-in-kubernetes-cluster-using-restapi-calls/"><small>Newer</small>Accessing everything in Kubernetes Cluster using REST API Calls</a></nav></main><footer><a class="brand" href="../../index.html">Lavish Pal</a><span>Greater Noida, India</span><a href="../../contact.html">Get in touch</a></footer></body></html>
+<!-- Generated by build.py from Markdown -->

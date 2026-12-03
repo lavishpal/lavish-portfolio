@@ -1,0 +1,30 @@
+[
+  {
+    "title": "etcd in 2026: Enhancements, V3.7 Roadmap, and Community Growth",
+    "event": "KubeCon India",
+    "year": 2026,
+    "url": "https://youtu.be/BcLKvLD2D2Y?si=6EMCuXwWbkUADVQ0",
+    "image": "assets/talks/BcLKvLD2D2Y.jpg"
+  },
+  {
+    "title": "Lightning Talk: From Learner To Contributor: A LFX Mentee's Kubernetes Story",
+    "event": "KubeCon EU",
+    "year": 2026,
+    "url": "https://youtu.be/YxZR4mISycg?si=N5b_JMMn9iSofFOV",
+    "image": "assets/talks/YxZR4mISycg.jpg"
+  },
+  {
+    "title": "SIG Docs and You: The New Chapter of the Kubernetes API Reference Generator",
+    "event": "KubeCon EU",
+    "year": 2026,
+    "url": "https://youtu.be/xnHsQE7bg7o?si=jYVvxenIqM7pqNI7",
+    "image": "assets/talks/xnHsQE7bg7o.jpg"
+  },
+  {
+    "title": "Kube-Green: Scaling Kubernetes for a Greener Tomorrow",
+    "event": "Cloud Native Sustainability Week",
+    "year": 2024,
+    "url": "https://www.youtube.com/live/0J3jSLn4GZM?si=qY2yJvkSOkjlXwcj",
+    "image": "assets/talks/0J3jSLn4GZM.jpg"
+  }
+]

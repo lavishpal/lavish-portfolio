@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lavish-portfolio-rho.vercel.app/sitemap.xml
