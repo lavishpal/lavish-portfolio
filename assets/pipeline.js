@@ -31,6 +31,48 @@
   hero.append(figure);
 
   const svg = figure.querySelector('svg');
+  const track = svg.querySelector('#pipeline-track');
+  const labels = svg.querySelectorAll('text');
+  const movingNodes = svg.querySelectorAll('.pipeline-node');
+  const compact = matchMedia('(max-width: 1024px)');
+
+  function fitOrbit() {
+    const { width, height } = figure.getBoundingClientRect();
+    if (!width || !height) return;
+    let route = path;
+    let positions = stages;
+    let nodeScale = 1;
+    let viewBox = '0 0 800 236';
+    if (compact.matches) {
+      // Work in CSS pixels so labels and circular logos retain their proportions.
+      viewBox = `0 0 ${width} ${height}`;
+      const left = 20, right = width - left, top = 46, bottom = height - 68;
+      const cx = width / 2, cy = (top + bottom) / 2;
+      const dx = (right - left) * .43, dy = (bottom - top) * .47;
+      route = `M${left} ${cy}
+        C${left} ${cy - dy} ${cx - dx} ${top} ${cx} ${top}
+        S${right} ${cy - dy} ${right} ${cy}
+        S${cx + dx} ${bottom} ${cx} ${bottom}
+        S${left} ${cy + dy} ${left} ${cy} Z`;
+      nodeScale = Math.min(1, width / 430);
+      positions = stages.map(([name, x, y]) => [name, x * width / 800, y < 116 ? top - 22 : bottom + 30]);
+    }
+    svg.setAttribute('viewBox', viewBox);
+    track.setAttribute('d', route);
+    positions.forEach(([, x, y], i) => {
+      labels[i].setAttribute('x', x);
+      labels[i].setAttribute('y', y);
+    });
+    movingNodes.forEach(node => {
+      for (const shape of node.querySelectorAll('circle, image')) {
+        shape.setAttribute('transform', `scale(${nodeScale})`);
+      }
+    });
+  }
+  new ResizeObserver(fitOrbit).observe(figure);
+  compact.addEventListener('change', fitOrbit);
+  fitOrbit();
+
   const control = figure.querySelector('button');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = false;

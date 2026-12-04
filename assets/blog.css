@@ -30,3 +30,13 @@ article.post-entry { display:grid; grid-template-columns:minmax(0,1fr) auto; gap
 .post-neighbors a { padding:0; max-width:48%; }
 .post-neighbors small { display:block; }
 @media(max-width:550px){article.post-entry { grid-template-columns:1fr; } .post-entry img { grid-row:1; width:100%; max-height:150px; }}
+
+@media (max-width: 600px) {
+  .writing-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .writing-tools[hidden] { display: none; }
+  .writing-tools input, .writing-tools select { min-height: 44px; font-size: 1rem; }
+  .post-toc a { display: inline-block; padding-block: .35rem; }
+  .post-body pre, .post-body table { max-width: 100%; overscroll-behavior-x: contain; }
+  .post-neighbors { flex-direction: column; align-items: stretch; }
+  .post-neighbors a { max-width: 100%; min-height: 44px; }
+}

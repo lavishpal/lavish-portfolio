@@ -1,42 +1,57 @@
 """Regenerate the committed static pages with python3 build.py."""
 from html import escape
-import json
 from pathlib import Path
 import argparse
 import shutil
 
 import blog
 from blog_feeds import article_head, write_feeds
-from archive import talks, community, contact
-from oss import open_source, projects
+from archive import entries, talks, community, contact
+from oss import DATA, open_source, projects
 
 ROOT = Path(__file__).resolve().parent
 PAGES = {"Home": "index", "Experience": "experience", "Open Source": "open-source",
          "Projects": "projects", "Writing": "writing", "Talks": "talks", "Community": "community", "Contact": "contact"}
 
-def availability_badge(*, orbit=False):
-    config = json.loads((ROOT / "content/availability.json").read_text())
-    if not config["enabled"]:
-        return ""
-    if orbit:
-        return f'<div class="availability-track"><span class="orbit-status">{escape(config["label"])}</span></div>'
-    roles = "".join(f"<li>{escape(role)}</li>" for role in config["roles"])
-    return f'''<details class="availability">
-      <summary><strong>{escape(config["label"])}</strong> <span>{escape(config["message"])}</span></summary>
-      <div class="preferences"><ul aria-label="Preferred roles">{roles}</ul>
-      <p>{escape(config["location"])} · {escape(config["remote"])}</p></div>
-    </details>'''
+def homepage_sections(posts):
+    published = [post for post in posts if not post.draft]
+    articles = "".join(
+        f'<li><time datetime="{post.date}">{post.date:%b %d, %Y}</time>'
+        f'<h3><a href="{post.url}">{escape(post.title)}</a></h3><p>{escape(post.description)}</p></li>'
+        for post in published[:2]
+    )
+    project_items = "".join(
+        f'<li><h3>{escape(item["name"])}</h3><p>{escape(item["description"])}</p></li>'
+        for item in DATA["projects"]
+    )
+    recordings = "".join(
+        f'<li><span class="meta">{escape(talk["event"])} · {talk["year"]}</span>'
+        f'<h3>{escape(talk["title"])}</h3></li>' for talk in entries("talks.json")[:2]
+    )
+    sections = [
+        ("Experience", None, experience(heading="h3")),
+        ("Open Source", "Explore contributions", "<p>My contributions include in-memory APK keyring support in apko, schema traversal fixes in Kubernetes reference docs, and CEL admission policies in Kyverno.</p>"),
+        ("Projects", "View all projects", f"<ul>{project_items}</ul>"),
+        ("Talks", "Explore talks", f"<ul>{recordings}</ul>"),
+        ("Writing", "Read all articles", f"<ul>{articles}</ul>"),
+        ("Community", "Explore community work", "<p>I contributed to Kubernetes v1.32 release documentation, helped coordinate Maintainer Summit communications at KubeCon Europe, and organized meetups with CNCG Gurugram.</p>"),
+        ("Contact", "Get in touch", "<p>I’m based in Greater Noida, India, and open to remote DevOps, SRE, and platform engineering roles. I’m happy to connect about open source and conference speaking, too.</p>"),
+    ]
+    rendered = []
+    for title, action, summary in sections:
+        link = f'<a class="section-link" href="{PAGES[title]}.html">{action}</a>' if action else ""
+        rendered.append(f'<section class="home-section"><h2>{title}</h2><div>{summary}{link}</div></section>')
+    return "".join(rendered)
 
 
-def home():
-    return f'''<section class="hero" id="about"><div class="hero-copy">
+def home(posts):
+    return '''<section class="hero" id="about"><div class="hero-copy">
     <h1>Lavish Pal</h1>
     <p>I’m Lavish, a DevOps engineer contributing to Kubernetes, etcd, and apko.
     I review open-source changes and explore software supply chain security through my work on Chainguard’s apko project.</p>
-    {availability_badge(orbit=True)}
-    </div></section>'''
+    </div></section>''' + homepage_sections(posts)
 
-def experience():
+def experience(heading="h2"):
     roles = [
       ("Open source", "December 2024 – Present", "Reviewer &amp; Contributor", "Kubernetes · etcd · Kyverno · apko", [
        "Review code design and documentation with Kubernetes maintainers in kubernetes-sigs/reference-docs.",
@@ -53,7 +68,7 @@ def experience():
        "Built and maintained Linux-based deployment pipelines with GitLab CI, Azure DevOps, and Argo CD.",
        "Deployed containerized applications with Helm and RWX storage, and configured NGINX for request handling.",
        "Monitored CPU usage, throughput, and HTTP 5xx errors with Prometheus and Grafana alerts."])]
-    return ''.join(f'<article class="role"><div><small class="meta">{kind}</small><p>{date}</p></div><div><h2>{title}</h2><strong>{org}</strong><ul>' +
+    return ''.join(f'<article class="role"><div><small class="meta">{kind}</small><p>{date}</p></div><div><{heading}>{title}</{heading}><strong>{org}</strong><ul>' +
                    ''.join(f'<li>{line}</li>' for line in lines) + '</ul></div></article>' for kind,date,title,org,lines in roles)
 
 def render(title, body, post=None):
@@ -82,7 +97,7 @@ def build(output=ROOT, preview=False):
     if output != ROOT:
         shutil.copytree(ROOT / "assets", output / "assets", dirs_exist_ok=True)
     (output / "assets/highlight.css").write_text(blog.FORMATTER.get_style_defs(".post-body pre"))
-    bodies = {"Home": home(), "Experience": experience(), "Open Source": open_source(),
+    bodies = {"Home": home(posts), "Experience": experience(), "Open Source": open_source(),
               "Projects": projects(), "Writing": blog.listing(posts), "Talks": talks(),
               "Community": community(), "Contact": contact()}
     for title, slug in PAGES.items():
