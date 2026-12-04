@@ -67,7 +67,7 @@ kubectl config view
 
 Till now the user we are using is **admin user** who is able to do everything and you can say have all the access to Kubernetes. But if we do not want the user have all the access then we have to create a user in Kubernetes who have the limited access. So, let's create a user in Kubernetes.
 
-![](/assets/posts/demystify-the-kubeconfig-file-3baff650.gif)
+![](/assets/posts/demystify-the-kubeconfig-file-3baff650.webp)
 
 # Create a user
 

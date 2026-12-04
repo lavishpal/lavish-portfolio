@@ -14,7 +14,7 @@ When developing software, managing data efficiently is key to building robust an
 
 In this blog, we’ll take a closer look at how to declare and work with variables in Go, exploring their syntax, characteristics, and best practices to help you leverage their full potential in your Go applications.
 
-![Let'S Get Started GIF - Despicable Me Minions Lets Get ...](/assets/posts/variables-in-golang-ad188f69.gif)
+![Let'S Get Started GIF - Despicable Me Minions Lets Get ...](/assets/posts/variables-in-golang-ad188f69.webp)
 
 # What is a Variable in Go?
 
