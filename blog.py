@@ -157,9 +157,9 @@ def listing(posts):
     entries = []
     for p in posts:
         cover = f'<img src="{escape(p.cover)}" alt="" loading="lazy">' if p.cover else ""
-        entries.append(f'''<article class="card journal-entry post-entry"><div>
-          {metadata(p)}<h2><a href="{p.url}">{escape(p.title)}</a></h2>
-          <p>{escape(p.description)}</p>{tags_html(p)}</div>{cover}</article>''')
+        entries.append(f'''<article class="card journal-entry post-entry section-row"><div>
+          {metadata(p)}{cover}</div><div><h2><a href="{p.url}">{escape(p.title)}</a></h2>
+          <p>{escape(p.description)}</p>{tags_html(p)}</div></article>''')
     empty = " hidden" if posts else ""
     return f'''<div class="writing-tools" hidden>
       <label>Search articles<input type="search" placeholder="Title or description"></label>
@@ -183,7 +183,7 @@ def article(posts, index):
     updated = f' · Updated <time datetime="{p.updated}">{p.updated:%b %d, %Y}</time>' if p.updated else ""
     original = f'<p><a href="{escape(p.original)}">Originally published on Hashnode</a></p>' if p.original else ""
     cover = f'<img class="post-cover" src="{escape(p.cover)}" alt="">' if p.cover else ""
-    return f'''<article class="post"><header><a href="/writing.html">Back to Writing</a>
+    return f'''<article class="post section-row"><div><a href="/writing.html">Back to Writing</a></div><div class="reading-column"><header>
       <h1>{escape(p.title)}</h1><p>{escape(p.description)}</p>{metadata(p)}{updated}{tags_html(p)}</header>
-      {cover}{toc}<div class="post-body">{p.html}</div>{original}</article>
+      {cover}{toc}<div class="post-body">{p.html}</div>{original}</div></article>
       <nav class="post-neighbors" aria-label="Related articles">{"".join(adjacent)}</nav>'''

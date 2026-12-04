@@ -16,14 +16,14 @@ def talks():
     for talk in entries("talks.json"):
         cards.append(f"""
         <article class="card talk-card">
-          <a href="{escape(talk['url'])}" {EXTERNAL}>
-            <img class="talk-image" src="{escape(talk['image'])}" alt="" width="480" height="360" loading="lazy">
-            <p class="meta">{escape(talk['event'])} · {talk['year']}</p>
-            <h2>{escape(talk['title'])}</h2>
-            <span class="button">Watch talk</span>
+          <a class="section-row" href="{escape(talk['url'])}" {EXTERNAL}>
+            <div><img class="talk-image" src="{escape(talk['image'])}" alt="" width="480" height="360" loading="lazy">
+            <p class="meta">{escape(talk['event'])} · {talk['year']}</p></div>
+            <div><h2>{escape(talk['title'])}</h2>
+            <span class="button">Watch talk</span></div>
           </a>
         </article>""")
-    return '<div class="grid talks-grid">' + "".join(cards) + "</div>"
+    return '<div class="entry-list">' + "".join(cards) + "</div>"
 
 
 def community():
@@ -33,7 +33,7 @@ def community():
         ("Core Team Member", "CNCG Gurugram", "I helped organize cloud-native meetups and community events that brought together more than 400 participants."),
     ]
     return "".join(
-        f'<article class="card"><span class="meta">{role}</span><h2>{org}</h2><p>{work}</p></article>'
+        f'<article class="card section-row"><span class="meta">{role}</span><div><h2>{org}</h2><p>{work}</p></div></article>'
         for role, org, work in roles
     )
 
@@ -46,10 +46,10 @@ def contact():
     ]
     social = " ".join(f'<a class="button" href="{url}" {EXTERNAL}>{name}</a>' for name, url in links)
     return f"""
-    <section class="card">
+    <section class="card section-row">
       <span class="meta">Greater Noida, India · Open to remote</span>
-      <h2>Get in touch</h2>
+      <div><h2>Get in touch</h2>
       <p>I’m looking for junior DevOps, SRE, and platform engineering roles. I’m also happy to talk about open source and conference speaking.</p>
       <p><a href="mailto:lvishpal408@gmail.com">lvishpal408@gmail.com</a></p>
-      {social}
+      {social}</div>
     </section>"""

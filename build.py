@@ -40,7 +40,8 @@ def homepage_sections(posts):
     rendered = []
     for title, action, summary in sections:
         link = f'<a class="section-link" href="{PAGES[title]}.html">{action}</a>' if action else ""
-        rendered.append(f'<section class="home-section"><h2>{title}</h2><div>{summary}{link}</div></section>')
+        layout = "home-experience" if title == "Experience" else "section-row"
+        rendered.append(f'<section class="home-section {layout}"><h2>{title}</h2><div>{summary}{link}</div></section>')
     return "".join(rendered)
 
 
